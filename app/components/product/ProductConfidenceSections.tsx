@@ -11,6 +11,10 @@ import {
   roomImage,
   type ChoiceVariant,
 } from '~/lib/product-confidence';
+import {
+  METAL_CANVAS_PRODUCTION_ESTIMATE,
+  WALL_ART_SHIPPING_ESTIMATE,
+} from '~/lib/shipping-policy';
 
 export function ProductConfidenceSections({
   artwork,
@@ -140,7 +144,7 @@ export function ProductConfidenceSections({
       ) : null}
       <ProductDeliveryGuide
         hasMetalCanvas={materials.some((material) =>
-          /^(metal|canvas|poster)$/i.test(material),
+          /^(metal|canvas)$/i.test(material),
         )}
       />
     </div>
@@ -397,8 +401,8 @@ function ProductDeliveryGuide({hasMetalCanvas}: {hasMetalCanvas: boolean}) {
               <h3>Made to order</h3>
               <p>
                 {hasMetalCanvas
-                  ? 'Metal, canvas, and matte posters are fulfilled through Gelato and typically take 2–4 business days to produce. This is an estimate; carrier transit (typically 5–8 business days in the U.S.) is additional.'
-                  : 'Produced after purchase. Production time varies with the product and current capacity; carrier transit is additional.'}
+                  ? `${METAL_CANVAS_PRODUCTION_ESTIMATE} ${WALL_ART_SHIPPING_ESTIMATE}`
+                  : WALL_ART_SHIPPING_ESTIMATE}
               </p>
             </div>
           </li>

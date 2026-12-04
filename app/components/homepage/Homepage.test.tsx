@@ -189,7 +189,7 @@ describe('homepage presentation', () => {
       screen.getByRole('link', {name: 'Shop Gallery-Wrapped Canvas Prints'}),
     ).toHaveAttribute('href', '/collections/canvas-art');
     expect(
-      screen.getByRole('link', {name: 'Shop Archival Matte Art Posters'}),
+      screen.getByRole('link', {name: 'Shop Matte Art Posters'}),
     ).toHaveAttribute('href', '/collections/posters');
   });
 

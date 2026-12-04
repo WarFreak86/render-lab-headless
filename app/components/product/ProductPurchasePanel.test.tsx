@@ -134,9 +134,11 @@ describe('ProductPurchasePanel', () => {
     });
     expect(screen.getByRole('link', {name: /View size chart and measurements/}))
       .toHaveAttribute('href', '#garment-size-guide');
-    expect(screen.getByText(/Estimated production: 2–7 business days/))
+    expect(screen.getByText(/Contiguous United States: 2–7 business days for production/))
       .toBeInTheDocument();
-    expect(screen.getByText(/13–16 to U.S. remote areas/))
+    expect(screen.getByText(/Alaska and Hawaii: .*13–16 business days in transit/))
+      .toBeInTheDocument();
+    expect(screen.getByText(/requires Express shipping for Puerto Rico, the U.S. Virgin Islands and Guam/))
       .toBeInTheDocument();
   });
 
@@ -549,7 +551,7 @@ describe('ProductPurchasePanel', () => {
     );
     expect(
       screen.getByText(
-        /Render-Lab metal and canvas prints typically take 2–4 business days/,
+        /Metal and canvas prints typically take 2–4 business days/,
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', {name: '24x32'})).toHaveAttribute(
@@ -569,6 +571,20 @@ describe('ProductPurchasePanel', () => {
 });
 
 describe('buyer confidence commerce integration', () => {
+  it('leaves poster shipping estimates and frame inclusions open', () => {
+    const selectedVariant = {...variant(), selectedOptions: [{name: 'Finish', value: 'Poster'}]};
+    renderPanel({
+      buyerConfidence: true,
+      options: [{name: 'Finish', optionValues: [{name: 'Poster', selected: true, exists: true, available: true}]}],
+      selectedVariant,
+    });
+
+    const shipping = screen.getByText('Production and shipping').closest('details');
+    expect(shipping).toHaveTextContent(/production and carrier transit estimates vary by product/i);
+    expect(shipping).not.toHaveTextContent(/2–4|5–8/);
+    expect(screen.getByLabelText('Purchase information')).not.toHaveTextContent(/frame not included/i);
+  });
+
   it('keeps detailed production and return information in native disclosures', () => {
     const selectedVariant = {...variant(), selectedOptions: [{name: 'Material', value: 'Metal'}]};
     renderPanel({buyerConfidence: true, options: [{name: 'Material', optionValues: [{name: 'Metal', selected: true, exists: true, available: true}]}], selectedVariant});

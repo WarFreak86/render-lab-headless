@@ -55,7 +55,7 @@ export function ProductTechnicalSpecs({
                   : /^canvas$/i.test(material)
                     ? 'Gallery-wrapped canvas with a textured finish.'
                     : /^poster$/i.test(material)
-                      ? 'Archival matte paper print; frame not included.'
+                      ? 'Matte paper print. See the materials guide for framing guidance.'
                       : 'Select this material above for details and pricing.'}
               </li>
             ))}

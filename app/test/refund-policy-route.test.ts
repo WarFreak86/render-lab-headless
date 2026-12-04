@@ -67,7 +67,7 @@ describe('refund and return policy', () => {
     expect(result.policy).toEqual(shipping);
   });
 
-  it('expands legacy metal-and-canvas shipping policy copy with verified poster, apparel, and U.S. remote-area timelines', async () => {
+  it('keeps the approved metal and canvas estimate and separates hoodie shipping by destination', async () => {
     const legacyShipping = {
       title: 'Shipping Policy',
       handle: 'shipping-policy',
@@ -80,10 +80,12 @@ describe('refund and return policy', () => {
     } as never);
 
     expect(result.policy.body).toContain('2–4 business days');
-    expect(result.policy.body).toContain('5–8 business days');
+    expect(result.policy.body).toContain('Production and carrier transit estimates vary by product, destination and fulfillment conditions.');
+    expect(result.policy.body).not.toContain('5–8 business days');
     expect(result.policy.body).toContain('2–7 business days');
-    expect(result.policy.body).toContain('6–9 business days');
-    expect(result.policy.body).toContain('13–16 business days');
+    expect(result.policy.body).toContain('Contiguous United States: 2–7 business days for production and 6–9 business days in transit (8–16 business days total).');
+    expect(result.policy.body).toContain('Alaska and Hawaii: 2–7 business days for production and 13–16 business days in transit (15–23 business days total).');
+    expect(result.policy.body).toContain('requires Express shipping for Puerto Rico, the U.S. Virgin Islands and Guam. Orders may be held until Express shipping is arranged.');
     expect(result.policy.body).toContain('estimates rather than guaranteed delivery dates');
     expect(result.policy.body).toContain('href="/policies/refund-policy"');
   });

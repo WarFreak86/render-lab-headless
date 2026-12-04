@@ -3,6 +3,10 @@ import {Image} from '@shopify/hydrogen';
 import materialsGalleryStyles from '~/styles/gallery-materials.css?url';
 import {Icon} from '~/components/Icon';
 import {getProductionUrl} from '~/lib/config';
+import {
+  METAL_CANVAS_PRODUCTION_ESTIMATE,
+  WALL_ART_SHIPPING_ESTIMATE,
+} from '~/lib/shipping-policy';
 
 export const links = () => [{rel: 'stylesheet', href: materialsGalleryStyles}];
 
@@ -58,7 +62,7 @@ const materials = [
   {
     id: 'poster',
     title: 'Matte posters',
-    label: 'Matte paper · Your choice of frame',
+    label: 'Matte paper · Framing options',
     description:
       'Choose a matte poster if you want to select your own frame and mat. Paper prints work well in gallery walls and coordinated sets. A frame with glazing can add reflections, depending on the glazing you choose.',
     image: {
@@ -166,12 +170,9 @@ export default function Materials() {
             Made to order and shipped after production
           </h2>
           <p>
-            Wall art is made to order. Metal, canvas and poster production
-            typically takes 2–4 business days before carrier transit begins,
-            followed by 5–8 business days for standard U.S. carrier transit.
-            These timeframes are estimates, not delivery guarantees. Check
-            checkout for rates, available shipping options and estimated
-            delivery for your address. See the{' '}
+            Wall art is made to order. {METAL_CANVAS_PRODUCTION_ESTIMATE}{' '}
+            {WALL_ART_SHIPPING_ESTIMATE} Check checkout for rates and available
+            shipping options. See the{' '}
             <Link to="/policies/shipping-policy">shipping policy</Link>.
           </p>
         </section>

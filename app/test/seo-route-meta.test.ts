@@ -198,7 +198,7 @@ describe('Phase B1 route metadata', () => {
     [
       'posters',
       'Art Posters & Wall Art Prints | Render-Lab',
-      'Shop Render-Lab museum-quality matte art posters from the Echoes of War and Urban Icon collections, printed for crisp detail and easy framing.',
+      'Shop Render-Lab matte art posters from the Echoes of War and Urban Icon collections.',
     ],
   ])(
     'uses the approved Phase C metadata for %s',

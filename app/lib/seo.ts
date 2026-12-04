@@ -100,7 +100,7 @@ export function getGlobalStructuredData(
         name: 'Render-Lab',
         url: PRODUCTION_ORIGIN,
         description:
-          'Independent visual art studio led by J.B. Render, producing limited-edition aluminum metal wall art, gallery-wrapped canvas prints, and archival posters.',
+          'Independent visual art studio led by J.B. Render, producing limited-edition aluminum metal wall art, gallery-wrapped canvas prints, and matte posters.',
         logo: getProductionUrl('/favicon.svg'),
         founder: {
           '@type': 'Person',
@@ -346,7 +346,8 @@ function getVariantDimensions(
 const GELATO_US_SHIPPING_RATES: Record<string, Record<string, number>> = {
   canvas: {'12x16': 9.19, '18x24': 18.29, '24x32': 18.29},
   metal: {'12x16': 10.56, '18x24': 20.58, '24x32': 31.84},
-  poster: {'12x16': 4.9, '18x24': 4.9, '24x32': 5.9},
+  // The 24×32 poster rate in the export differs from the current Shopify profile.
+  poster: {'12x16': 4.9, '18x24': 4.9},
 };
 
 function getVariantShippingDetails(variant: ProductGroupVariantInput) {
@@ -384,21 +385,6 @@ function getVariantShippingDetails(variant: ProductGroupVariantInput) {
       '@type': 'MonetaryAmount' as const,
       value: rate,
       currency: 'USD',
-    },
-    deliveryTime: {
-      '@type': 'ShippingDeliveryTime' as const,
-      handlingTime: {
-        '@type': 'QuantitativeValue' as const,
-        minValue: 2,
-        maxValue: 4,
-        unitCode: 'DAY',
-      },
-      transitTime: {
-        '@type': 'QuantitativeValue' as const,
-        minValue: 5,
-        maxValue: 8,
-        unitCode: 'DAY',
-      },
     },
   };
 }

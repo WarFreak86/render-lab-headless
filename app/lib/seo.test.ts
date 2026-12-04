@@ -381,7 +381,7 @@ describe('ProductGroup structured data', () => {
     expect(group.hasVariant[0].offers).not.toHaveProperty('shippingDetails');
   });
 
-  it('emits verified U.S. shipping rates for all material and size tiers', () => {
+  it('emits the verified U.S. shipping rates without unsupported delivery windows', () => {
     const samples = [
       ['Metal', '12x16', 10.56],
       ['Metal', '18x24', 20.58],
@@ -391,7 +391,6 @@ describe('ProductGroup structured data', () => {
       ['Canvas', '24x32', 18.29],
       ['Poster', '12x16', 4.9],
       ['Poster', '18x24', 4.9],
-      ['Poster', '24x32', 5.9],
     ] as const;
     for (const [material, size, amount] of samples) {
       const variant = materialVariant({
@@ -407,19 +406,17 @@ describe('ProductGroup structured data', () => {
           value: amount,
           currency: 'USD',
         },
-        deliveryTime: {
-          handlingTime: {minValue: 2, maxValue: 4, unitCode: 'DAY'},
-          transitTime: {minValue: 5, maxValue: 8, unitCode: 'DAY'},
-        },
       });
+      expect(group.hasVariant[0].offers.shippingDetails).not.toHaveProperty('deliveryTime');
     }
   });
 
-  it('omits shipping claims for unsupported formats or currencies', () => {
+  it('omits shipping claims for unsupported formats, unverified rates, or currencies', () => {
     const unsupported = materialVariant({material: 'Acrylic', size: '18x24'});
+    const largePoster = materialVariant({id: '333', material: 'Poster', size: '24x32', sku: 'RL-LARGE-POSTER'});
     const foreignCurrency = materialVariant({id: '222', sku: 'RL-EUR'});
     foreignCurrency.price.currencyCode = 'EUR';
-    const group = productGroup([unsupported, foreignCurrency]);
+    const group = productGroup([unsupported, largePoster, foreignCurrency]);
     expect(
       group.hasVariant.every(
         (variant) => !('shippingDetails' in variant.offers),
