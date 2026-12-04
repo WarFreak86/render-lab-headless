@@ -3,6 +3,7 @@ import type {Route} from './+types/policies.$handle';
 import {type Shop} from '@shopify/hydrogen/storefront-api-types';
 import {getProductionUrl} from '~/lib/config';
 import {alignReturnTerms, REFUND_POLICY} from '~/lib/return-policy';
+import {alignShippingPolicy} from '~/lib/shipping-policy';
 
 type SelectedPolicies = keyof Pick<
   Shop,
@@ -75,7 +76,9 @@ export async function loader({params, context}: Route.LoaderArgs) {
     policy:
       policyName === 'termsOfService'
         ? {...policy, body: alignReturnTerms(policy.body)}
-        : policy,
+        : policyName === 'shippingPolicy'
+          ? {...policy, body: alignShippingPolicy(policy.body)}
+          : policy,
   };
 }
 

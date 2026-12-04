@@ -109,7 +109,12 @@ export function ProductGallery({
                 onClick={() => selectImage(index)}
                 type="button"
               >
-                <Image alt="" data={image} loading="lazy" sizes="5rem" />
+                <Image
+                  alt=""
+                  data={image}
+                  loading={index < 4 ? 'eager' : 'lazy'}
+                  sizes="5rem"
+                />
               </button>
             ))}
           </div>
@@ -143,6 +148,7 @@ export function ProductGallery({
                 <Image
                   alt={image.altText}
                   data={image}
+                  fetchPriority={index === initialIndex ? 'high' : undefined}
                   loading={index === initialIndex ? 'eager' : 'lazy'}
                   sizes="(min-width: 80rem) 52rem, (min-width: 48rem) 60vw, 100vw"
                 />

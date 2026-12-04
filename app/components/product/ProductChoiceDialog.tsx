@@ -6,6 +6,10 @@ import {
   optionValue,
   type ChoiceVariant,
 } from '~/lib/product-confidence';
+import {
+  METAL_CANVAS_PRODUCTION_ESTIMATE,
+  WALL_ART_SHIPPING_ESTIMATE,
+} from '~/lib/shipping-policy';
 
 export type ChoiceDialogKind = 'prices' | 'review' | null;
 
@@ -161,8 +165,8 @@ export function ProductChoiceDialog({
                 /^(material|finish)$/i,
               )?.toLowerCase() ?? '',
             )
-              ? 'Made to order through Gelato. Production typically takes 2–4 business days; transit is additional. Timing is an estimate.'
-              : 'Made to order. Shipping methods, charges and any available delivery estimates are confirmed at checkout.'}
+              ? `${METAL_CANVAS_PRODUCTION_ESTIMATE} ${WALL_ART_SHIPPING_ESTIMATE}`
+              : `Made to order. ${WALL_ART_SHIPPING_ESTIMATE}`}
           </p>
           <p className="confidence-copy">
             Request a return within 14 calendar days of delivery, subject to the{' '}

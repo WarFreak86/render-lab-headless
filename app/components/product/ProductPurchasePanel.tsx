@@ -23,7 +23,12 @@ import {
 } from '~/lib/product-confidence';
 import {getOptionState} from '~/lib/product';
 import {isGarmentProductType} from '~/lib/apparel';
+import {getApparelCategoryByProductType} from '~/lib/apparel-categories';
 import {REFUND_POLICY_PATH, STANDARD_RETURN_DAYS} from '~/lib/return-policy';
+import {
+  METAL_CANVAS_PRODUCTION_ESTIMATE,
+  WALL_ART_SHIPPING_ESTIMATE,
+} from '~/lib/shipping-policy';
 import {
   getProductContext,
   isGenericCatalogLabel,
@@ -333,6 +338,8 @@ export function ProductPurchasePanel({
   const context = getProductContext(product.title, collectionTitle);
   const isStandard = presentation === 'standard';
   const isApparel = isGarmentProductType(product.productType);
+  const garmentDeliveryNote = getApparelCategoryByProductType(product.productType)?.deliveryNote;
+  const isMetalOrCanvas = selectedMaterial === 'metal' || selectedMaterial === 'canvas';
   const confidence = buyerConfidence && isStandard && !isApparel;
   const requiresSizeChoice = isApparel &&
     visibleOptions.some((option) => /^size$/i.test(option.name)) &&
@@ -685,13 +692,13 @@ export function ProductPurchasePanel({
       {confidence ? (
         <div className="confidence-purchase-information">
           <ul className="confidence-trust-summary" aria-label="Purchase information">
-            <li><strong>Printed to order</strong><span>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? 'Typically produced in 2–4 business days' : 'Production time varies by material'}</span></li>
-            <li><strong>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? 'Ready to hang' : 'Mounting'}</strong><span>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? 'Integrated hanging hardware included' : 'See material details for mounting'}</span></li>
+            <li><strong>Printed to order</strong><span>{isMetalOrCanvas ? 'Typically produced in 2–4 business days' : 'Production time varies by product'}</span></li>
+            <li><strong>{isMetalOrCanvas ? 'Ready to hang' : 'Mounting'}</strong><span>{isMetalOrCanvas ? 'Integrated hanging hardware included' : 'See material details for framing'}</span></li>
             <li><Link to={REFUND_POLICY_PATH}>{STANDARD_RETURN_DAYS}-day returns</Link><span>Return coverage and secure checkout</span></li>
           </ul>
           <details>
             <summary>Production and shipping</summary>
-            <p>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? 'Metal and canvas typically take 2–4 business days to produce. This is an estimate; carrier transit is additional.' : 'Production time varies by material and current capacity; carrier transit is additional.'}</p>
+            <p>{isMetalOrCanvas ? `${METAL_CANVAS_PRODUCTION_ESTIMATE} ` : ''}{WALL_ART_SHIPPING_ESTIMATE}</p>
             <Link to="/policies/shipping-policy">Production and shipping details ↗</Link>
           </details>
           <details>
@@ -729,20 +736,13 @@ export function ProductPurchasePanel({
               <small>Secure payment processing</small>
             </li>
           </ul>
-          {selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? (
+          {isMetalOrCanvas ? (
             <p className="product-purchase__guide">
-              Render-Lab metal and canvas prints typically take 2–4 business
-              days to produce before shipping; transit time is additional. This
-              is an estimate.
+              {METAL_CANVAS_PRODUCTION_ESTIMATE} {WALL_ART_SHIPPING_ESTIMATE}
             </p>
           ) : null}
-          {isApparel ? (
-            <p className="product-purchase__guide">
-              Made to order. Estimated production: 2–7 business days, then
-              standard U.S. shipping typically takes another 6–9 business
-              days (13–16 to U.S. remote areas). Times may vary; these are
-              not guaranteed delivery dates.
-            </p>
+          {garmentDeliveryNote ? (
+            <p className="product-purchase__guide">{garmentDeliveryNote}</p>
           ) : null}
           <p className="product-purchase__guide">
             <Link to="/policies/shipping-policy">
@@ -750,7 +750,7 @@ export function ProductPurchasePanel({
               <Icon name="arrow-right" size={14} />
             </Link>
           </p>
-          {selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? (
+          {isMetalOrCanvas ? (
             <p className="product-purchase__guide">
               Mounting hardware included by the manufacturer.
             </p>

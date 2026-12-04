@@ -302,38 +302,86 @@ describe('ProductGroup structured data', () => {
     expect(descriptions[1]).toContain('Canvas');
   });
 
-  it('represents Finish conservatively without claiming it is material', () => {
+  it('maps supported print Finish substrates (Metal, Canvas, Poster) to Schema.org material', () => {
     const finishVariants = [
       materialVariant({id: '333', sku: 'UI-POSTER-1216'}),
       materialVariant({id: '444', sku: 'UI-CANVAS-1824'}),
+      materialVariant({id: '555', sku: 'UI-METAL-2432'}),
     ].map((variant, index) => ({
       ...variant,
       selectedOptions: [
-        {name: 'Finish', value: index ? 'Canvas' : 'Poster'},
-        {name: 'Size', value: index ? '18×24' : '12×16'},
+        {name: 'Finish', value: ['Poster', 'Canvas', 'Metal'][index]},
+        {name: 'Size', value: ['12×16', '18×24', '24×32'][index]},
       ],
     }));
     const group = productGroup(finishVariants);
     const poster = group.hasVariant[0];
+    const canvas = group.hasVariant[1];
+    const metal = group.hasVariant[2];
 
     expect(group.variesBy).toEqual([
-      {
-        '@type': 'PropertyValue',
-        name: 'Finish',
-        value: ['Poster', 'Canvas'],
-      },
+      'https://schema.org/material',
       'https://schema.org/size',
     ]);
-    expect(poster).not.toHaveProperty('material');
-    expect(poster.additionalProperty).toEqual([
-      {'@type': 'PropertyValue', name: 'Finish', value: 'Poster'},
-    ]);
+    expect(poster).toMatchObject({
+      material: 'Poster',
+      size: '12×16',
+    });
+    expect(poster).not.toHaveProperty('additionalProperty');
+    expect(canvas).toMatchObject({material: 'Canvas', size: '18×24'});
+    expect(metal).toMatchObject({material: 'Metal', size: '24×32'});
     expect(poster.offers.url).toBe(
       `${canonical}?Finish=Poster&Size=12%C3%9716`,
     );
+    expect(poster.offers.shippingDetails?.shippingRate).toMatchObject({
+      value: 4.9,
+      currency: 'USD',
+    });
   });
 
-  it('emits verified U.S. shipping rates for all material and size tiers', () => {
+  it('keeps non-material Finish formats out of schema.org/material and avoids invalid PropertyValue objects in variesBy', () => {
+    const customFinishVariants = [
+      materialVariant({id: '666', sku: 'UI-FRAMED-1216'}),
+      materialVariant({id: '777', sku: 'UI-UNFRAMED-1824'}),
+    ].map((variant, index) => ({
+      ...variant,
+      selectedOptions: [
+        {name: 'Finish', value: index ? 'Unframed' : 'Framed'},
+        {name: 'Size', value: index ? '18×24' : '12×16'},
+      ],
+    }));
+    const group = productGroup(customFinishVariants);
+    const first = group.hasVariant[0];
+
+    expect(group.variesBy).toEqual(['https://schema.org/size']);
+    expect(first).not.toHaveProperty('material');
+    expect(first.additionalProperty).toEqual([
+      {'@type': 'PropertyValue', name: 'Finish', value: 'Framed'},
+    ]);
+    expect(first.offers.url).toBe(
+      `${canonical}?Finish=Framed&Size=12%C3%9716`,
+    );
+  });
+
+  it('represents size-only apparel cleanly without inventing material or unverified shipping rates', () => {
+    const hoodieVariants = ['M', 'L'].map((size, index) => ({
+      availableForSale: true,
+      id: `gid://shopify/ProductVariant/${800 + index}`,
+      image: {url: variantImage},
+      price: {amount: '79.00', currencyCode: 'USD'},
+      selectedOptions: [{name: 'Size', value: size}],
+      sku: `RL-HOODIE-${size}`,
+    }));
+    const group = productGroup(hoodieVariants);
+    expect(group.variesBy).toEqual(['https://schema.org/size']);
+    expect(group.hasVariant[0]).toMatchObject({
+      size: 'M',
+      sku: 'RL-HOODIE-M',
+    });
+    expect(group.hasVariant[0].offers).not.toHaveProperty('shippingDetails');
+  });
+
+  it('emits the verified U.S. shipping rates without unsupported delivery windows', () => {
     const samples = [
       ['Metal', '12x16', 10.56],
       ['Metal', '18x24', 20.58],
@@ -343,7 +391,6 @@ describe('ProductGroup structured data', () => {
       ['Canvas', '24x32', 18.29],
       ['Poster', '12x16', 4.9],
       ['Poster', '18x24', 4.9],
-      ['Poster', '24x32', 5.9],
     ] as const;
     for (const [material, size, amount] of samples) {
       const variant = materialVariant({
@@ -359,19 +406,17 @@ describe('ProductGroup structured data', () => {
           value: amount,
           currency: 'USD',
         },
-        deliveryTime: {
-          handlingTime: {minValue: 2, maxValue: 4, unitCode: 'DAY'},
-          transitTime: {minValue: 5, maxValue: 8, unitCode: 'DAY'},
-        },
       });
+      expect(group.hasVariant[0].offers.shippingDetails).not.toHaveProperty('deliveryTime');
     }
   });
 
-  it('omits shipping claims for unsupported formats or currencies', () => {
+  it('omits shipping claims for unsupported formats, unverified rates, or currencies', () => {
     const unsupported = materialVariant({material: 'Acrylic', size: '18x24'});
+    const largePoster = materialVariant({id: '333', material: 'Poster', size: '24x32', sku: 'RL-LARGE-POSTER'});
     const foreignCurrency = materialVariant({id: '222', sku: 'RL-EUR'});
     foreignCurrency.price.currencyCode = 'EUR';
-    const group = productGroup([unsupported, foreignCurrency]);
+    const group = productGroup([unsupported, largePoster, foreignCurrency]);
     expect(
       group.hasVariant.every(
         (variant) => !('shippingDetails' in variant.offers),

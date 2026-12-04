@@ -19,8 +19,8 @@ const MATERIALS = [
     alt: 'Close-up of slim wrapped canvas wall art with visible texture',
   },
   {
-    title: 'Archival Matte Art Posters',
-    description: 'Bold imagery in an accessible archival format.',
+    title: 'Matte Art Posters',
+    description: 'Original artwork printed on matte paper.',
     to: '/collections/posters',
     image:
       'https://cdn.shopify.com/s/files/1/1032/5187/0010/files/render-lab-home-material-poster.jpg?v=1795494302',

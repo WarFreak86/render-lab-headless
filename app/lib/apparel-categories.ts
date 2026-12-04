@@ -1,3 +1,5 @@
+import {HOODIE_DELIVERY_NOTE} from './shipping-policy';
+
 /**
  * Clothing categories are independent Shopify collections. Keep this small and
  * explicit: don't expose an empty category or send garment shoppers to wall art.
@@ -16,8 +18,7 @@ export const APPAREL_CATEGORIES = [
     description: 'Artist-designed fleece hoodies with all-over artwork, available in sizes M–4XL.',
     seoTitle: 'Graphic Hoodies & All-Over-Print Fleece | Render-Lab',
     seoDescription: 'Shop Render-Lab graphic fleece hoodies with original art, sizing charts and detailed front, back and sleeve views.',
-    deliveryNote:
-      'Made to order. Estimated production takes 2–7 business days, followed by standard shipping of 6–9 business days in the contiguous U.S. or 13–16 business days to U.S. remote areas. These are estimates, not guaranteed delivery dates.',
+    deliveryNote: HOODIE_DELIVERY_NOTE,
   },
   {
     slug: 't-shirts',
