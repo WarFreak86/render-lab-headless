@@ -26,6 +26,7 @@ export function CollectionHero({hero}: {hero: CollectionHeroData}) {
               alt={hero.image.altText}
               aspectRatio="16/9"
               data={hero.image}
+              fetchPriority="high"
               loading="eager"
               sizes="100vw"
             />

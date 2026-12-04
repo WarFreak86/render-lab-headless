@@ -50,7 +50,7 @@ describe('ProductDetails', () => {
     expect(screen.getByText('Canvas:')).toBeInTheDocument();
     expect(screen.getByText('16 × 12 in · 24 × 18 in · 32 × 24 in'))
       .toBeInTheDocument();
-    expect(screen.queryByText(/Archival Matte Poster/i))
+    expect(screen.queryByText('Archival matte paper print; frame not included.'))
       .not.toBeInTheDocument();
     expect(screen.queryByText(/12 × 12/))
       .not.toBeInTheDocument();

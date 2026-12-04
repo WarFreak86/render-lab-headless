@@ -4,8 +4,23 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {ProductGallery} from './ProductGallery';
 
 vi.mock('@shopify/hydrogen', () => ({
-  Image: ({alt, data}: {alt: string; data: {url: string}}) => (
-    <img alt={alt} src={data.url} />
+  Image: ({
+    alt,
+    data,
+    fetchPriority,
+    loading,
+  }: {
+    alt: string;
+    data: {url: string};
+    fetchPriority?: string;
+    loading?: string;
+  }) => (
+    <img
+      alt={alt}
+      data-fetchpriority={fetchPriority}
+      data-loading={loading}
+      src={data.url}
+    />
   ),
 }));
 
@@ -30,13 +45,28 @@ describe('ProductGallery', () => {
     expect(active()).toHaveAttribute('src', images[0].url);
   });
 
-  it('renders the linked variant image as active before hydration and retains all images', () => {
+  it('renders the linked variant image as active before hydration and prioritizes only visible initial images', () => {
+    const gallery = [
+      ...images,
+      {id: 'three', url: '/three.jpg', altText: 'View 3', width: 800, height: 800},
+      {id: 'four', url: '/four.jpg', altText: 'View 4', width: 800, height: 800},
+      {id: 'five', url: '/five.jpg', altText: 'View 5', width: 800, height: 800},
+    ];
     const element = document.createElement('div');
     element.innerHTML = renderToStaticMarkup(
-      <ProductGallery images={images} initialVariantImageId="two" title="Artwork" />,
+      <ProductGallery images={gallery} initialVariantImageId="two" title="Artwork" />,
     );
-    expect(element.querySelector('.product-gallery__slide[data-active] img')).toHaveAttribute('src', '/two.jpg');
-    expect(element.querySelectorAll('.product-gallery__slide img')).toHaveLength(2);
+    const activeImg = element.querySelector('.product-gallery__slide[data-active] img');
+    const stageImgs = element.querySelectorAll('.product-gallery__slide img');
+    const thumbImgs = element.querySelectorAll('.product-gallery__thumb img');
+    expect(activeImg).toHaveAttribute('src', '/two.jpg');
+    expect(activeImg).toHaveAttribute('data-loading', 'eager');
+    expect(activeImg).toHaveAttribute('data-fetchpriority', 'high');
+    expect(stageImgs[0]).toHaveAttribute('data-loading', 'lazy');
+    expect(stageImgs[0]).not.toHaveAttribute('data-fetchpriority');
+    expect(stageImgs).toHaveLength(5);
+    expect(thumbImgs[0]).toHaveAttribute('data-loading', 'eager');
+    expect(thumbImgs[4]).toHaveAttribute('data-loading', 'lazy');
   });
 
   it('changes the active media from an accessible thumbnail control', async () => {

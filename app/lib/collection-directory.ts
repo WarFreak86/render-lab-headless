@@ -93,7 +93,7 @@ const COLLECTION_DIRECTORY_SEO: Partial<
   posters: {
     title: 'Art Posters & Wall Art Prints | Render-Lab',
     description:
-      'Shop Render-Lab art posters and wall art prints featuring distinctive artwork from original automotive, abstract, botanical and contemporary collections.',
+      'Shop Render-Lab museum-quality matte art posters from the Echoes of War and Urban Icon collections, printed for crisp detail and easy framing.',
     h1: 'Art Posters & Prints',
   },
 };

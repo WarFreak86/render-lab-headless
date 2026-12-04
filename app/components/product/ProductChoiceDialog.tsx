@@ -155,13 +155,13 @@ export function ProductChoiceDialog({
             </div>
           </dl>
           <p className="confidence-callout">
-            {['metal', 'canvas'].includes(
+            {['metal', 'canvas', 'poster'].includes(
               optionValue(
                 selectedVariant,
                 /^(material|finish)$/i,
               )?.toLowerCase() ?? '',
             )
-              ? 'Made to order through Gelato. Production typically takes 2–4 business days; transit is additional. Timing is an estimate.'
+              ? 'Made to order through Gelato. Production typically takes 2–4 business days; carrier transit (typically 5–8 business days in the U.S.) is additional. Timing is an estimate.'
               : 'Made to order. Shipping methods, charges and any available delivery estimates are confirmed at checkout.'}
           </p>
           <p className="confidence-copy">

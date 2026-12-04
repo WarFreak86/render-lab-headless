@@ -64,6 +64,11 @@ describe('collection directories', () => {
     expect(getCollectionDirectorySeo('posters')?.h1).toBe(
       'Art Posters & Prints',
     );
+    expect(getCollectionDirectorySeo('posters')?.description).toContain('Echoes of War');
+    expect(getCollectionDirectorySeo('posters')?.description).toContain('Urban Icon');
+    expect(getCollectionDirectorySeo('posters')?.description).not.toMatch(
+      /automotive|abstract|botanical/i,
+    );
     expect(getCollectionDirectorySeo('bundles')).toBeNull();
   });
 

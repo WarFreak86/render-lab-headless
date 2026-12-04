@@ -140,7 +140,7 @@ export function ProductConfidenceSections({
       ) : null}
       <ProductDeliveryGuide
         hasMetalCanvas={materials.some((material) =>
-          /^(metal|canvas)$/i.test(material),
+          /^(metal|canvas|poster)$/i.test(material),
         )}
       />
     </div>
@@ -397,7 +397,7 @@ function ProductDeliveryGuide({hasMetalCanvas}: {hasMetalCanvas: boolean}) {
               <h3>Made to order</h3>
               <p>
                 {hasMetalCanvas
-                  ? 'Metal and canvas are fulfilled through Gelato and typically take 2–4 business days to produce. This is an estimate; transit is additional.'
+                  ? 'Metal, canvas, and matte posters are fulfilled through Gelato and typically take 2–4 business days to produce. This is an estimate; carrier transit (typically 5–8 business days in the U.S.) is additional.'
                   : 'Produced after purchase. Production time varies with the product and current capacity; carrier transit is additional.'}
               </p>
             </div>

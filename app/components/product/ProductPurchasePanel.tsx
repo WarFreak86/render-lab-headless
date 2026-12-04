@@ -685,13 +685,13 @@ export function ProductPurchasePanel({
       {confidence ? (
         <div className="confidence-purchase-information">
           <ul className="confidence-trust-summary" aria-label="Purchase information">
-            <li><strong>Printed to order</strong><span>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? 'Typically produced in 2–4 business days' : 'Production time varies by material'}</span></li>
-            <li><strong>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? 'Ready to hang' : 'Mounting'}</strong><span>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? 'Integrated hanging hardware included' : 'See material details for mounting'}</span></li>
+            <li><strong>Printed to order</strong><span>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' || selectedMaterial === 'poster' ? 'Typically produced in 2–4 business days' : 'Production time varies by material'}</span></li>
+            <li><strong>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? 'Ready to hang' : 'Mounting'}</strong><span>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? 'Integrated hanging hardware included' : 'Frame not included; see material details'}</span></li>
             <li><Link to={REFUND_POLICY_PATH}>{STANDARD_RETURN_DAYS}-day returns</Link><span>Return coverage and secure checkout</span></li>
           </ul>
           <details>
             <summary>Production and shipping</summary>
-            <p>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' ? 'Metal and canvas typically take 2–4 business days to produce. This is an estimate; carrier transit is additional.' : 'Production time varies by material and current capacity; carrier transit is additional.'}</p>
+            <p>{selectedMaterial === 'metal' || selectedMaterial === 'canvas' || selectedMaterial === 'poster' ? 'Metal, canvas, and matte posters typically take 2–4 business days to produce and 5–8 business days for standard U.S. transit. These are estimates, not delivery guarantees.' : 'Production time varies by material and current capacity; carrier transit is additional.'}</p>
             <Link to="/policies/shipping-policy">Production and shipping details ↗</Link>
           </details>
           <details>

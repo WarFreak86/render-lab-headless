@@ -54,7 +54,9 @@ export function ProductTechnicalSpecs({
                   ? 'Frameless aluminum wall art with a clean, contemporary presentation.'
                   : /^canvas$/i.test(material)
                     ? 'Gallery-wrapped canvas with a textured finish.'
-                    : 'Select this material above for details and pricing.'}
+                    : /^poster$/i.test(material)
+                      ? 'Archival matte paper print; frame not included.'
+                      : 'Select this material above for details and pricing.'}
               </li>
             ))}
           </ul>

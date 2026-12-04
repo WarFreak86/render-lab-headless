@@ -280,7 +280,22 @@ function getVariantUrl(canonical: string, variant: ProductGroupVariantInput) {
   return url.toString();
 }
 
-function getVariantDimensions(variant: ProductGroupVariantInput) {
+const PRINT_SUBSTRATE_VALUE_PATTERN = /^(metal|canvas|poster|matte\s*paper|paper)$/i;
+
+function isSupportedMaterialOption(
+  name: string,
+  values: ReadonlySet<string> | ReadonlyArray<string>,
+) {
+  if (/^material$/i.test(name)) return true;
+  if (!/^finish$/i.test(name)) return false;
+  const list = [...values];
+  return list.length > 0 && list.every((value) => PRINT_SUBSTRATE_VALUE_PATTERN.test(value));
+}
+
+function getVariantDimensions(
+  variant: ProductGroupVariantInput,
+  treatFinishAsMaterial: boolean,
+) {
   const additionalProperty: Array<{
     '@type': 'PropertyValue';
     name: string;
@@ -288,12 +303,23 @@ function getVariantDimensions(variant: ProductGroupVariantInput) {
   }> = [];
   let material: string | undefined;
   let size: string | undefined;
+  let color: string | undefined;
+  let pattern: string | undefined;
 
   for (const option of getVariantOptions(variant)) {
-    if (/^material$/i.test(option.name)) {
+    if (
+      /^material$/i.test(option.name) ||
+      (treatFinishAsMaterial &&
+        /^finish$/i.test(option.name) &&
+        PRINT_SUBSTRATE_VALUE_PATTERN.test(option.value))
+    ) {
       material = option.value;
     } else if (/^size$/i.test(option.name)) {
       size = option.value;
+    } else if (/^colou?r$/i.test(option.name)) {
+      color = option.value;
+    } else if (/^pattern$/i.test(option.name)) {
+      pattern = option.value;
     } else {
       additionalProperty.push({
         '@type': 'PropertyValue',
@@ -306,6 +332,8 @@ function getVariantDimensions(variant: ProductGroupVariantInput) {
   return {
     ...(material ? {material} : {}),
     ...(size ? {size} : {}),
+    ...(color ? {color} : {}),
+    ...(pattern ? {pattern} : {}),
     ...(additionalProperty.length ? {additionalProperty} : {}),
   };
 }
@@ -390,16 +418,28 @@ function getVariesBy(variants: ProductGroupVariantInput[]) {
     }
   }
 
-  return [...options.values()].map(({name, values}) => {
-    if (/^material$/i.test(name)) return 'https://schema.org/material';
-    if (/^size$/i.test(name)) return 'https://schema.org/size';
+  const variesBy: string[] = [];
+  const seen = new Set<string>();
+  const addProperty = (url: string) => {
+    if (!seen.has(url)) {
+      seen.add(url);
+      variesBy.push(url);
+    }
+  };
 
-    return {
-      '@type': 'PropertyValue',
-      name,
-      value: [...values],
-    };
-  });
+  for (const {name, values} of options.values()) {
+    if (isSupportedMaterialOption(name, values)) {
+      addProperty('https://schema.org/material');
+    } else if (/^size$/i.test(name)) {
+      addProperty('https://schema.org/size');
+    } else if (/^colou?r$/i.test(name)) {
+      addProperty('https://schema.org/color');
+    } else if (/^pattern$/i.test(name)) {
+      addProperty('https://schema.org/pattern');
+    }
+  }
+
+  return variesBy;
 }
 
 function assertUniqueProductVariants(variants: ProductGroupVariantInput[]) {
@@ -434,6 +474,16 @@ export function getProductGroupStructuredData({
   breadcrumb,
 }: ProductGroupJsonLdInput) {
   assertUniqueProductVariants(variants);
+  const finishValues = new Set<string>();
+  for (const variant of variants) {
+    for (const option of getVariantOptions(variant)) {
+      if (/^finish$/i.test(option.name)) {
+        finishValues.add(option.value);
+      }
+    }
+  }
+  const treatFinishAsMaterial = isSupportedMaterialOption('Finish', finishValues);
+  const variesBy = variants.length ? getVariesBy(variants) : [];
   const productGroupId = `${canonical}#product-group`;
   const hasVariant = variants.map((variant) => {
     const variantUrl = getVariantUrl(canonical, variant);
@@ -466,7 +516,7 @@ export function getProductGroupStructuredData({
       url: variantUrl,
       ...(variant.sku?.trim() ? {sku: variant.sku.trim()} : {}),
       ...(image ? {image} : {}),
-      ...getVariantDimensions(variant),
+      ...getVariantDimensions(variant, treatFinishAsMaterial),
       isVariantOf: {'@id': productGroupId},
       offers: {
         '@type': 'Offer' as const,
@@ -490,7 +540,7 @@ export function getProductGroupStructuredData({
     ...(description ? {description} : {}),
     ...(images.length ? {image: images} : {}),
     ...(vendor ? {brand: {'@type': 'Brand' as const, name: vendor}} : {}),
-    ...(variants.length ? {variesBy: getVariesBy(variants)} : {}),
+    ...(variesBy.length ? {variesBy} : {}),
     hasVariant,
   };
 

@@ -166,11 +166,13 @@ export default function Materials() {
             Made to order and shipped after production
           </h2>
           <p>
-            Wall art is made to order. Metal and canvas production typically
-            takes 2–4 business days before carrier transit begins. Poster
-            production can vary by product and size. Check checkout for rates,
-            available shipping options and estimated delivery for your address.
-            See the <Link to="/policies/shipping-policy">shipping policy</Link>.
+            Wall art is made to order. Metal, canvas and poster production
+            typically takes 2–4 business days before carrier transit begins,
+            followed by 5–8 business days for standard U.S. carrier transit.
+            These timeframes are estimates, not delivery guarantees. Check
+            checkout for rates, available shipping options and estimated
+            delivery for your address. See the{' '}
+            <Link to="/policies/shipping-policy">shipping policy</Link>.
           </p>
         </section>
       </div>
