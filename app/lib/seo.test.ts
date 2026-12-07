@@ -266,14 +266,6 @@ describe('ProductGroup structured data', () => {
     });
     expect(canvas.offers.url).toBe(canvas.url);
     expect(canvas.offers.url).not.toContain('?variant=');
-    expect(metal.offers.shippingDetails?.shippingRate).toMatchObject({
-      value: 10.56,
-      currency: 'USD',
-    });
-    expect(canvas.offers.shippingDetails?.shippingRate).toMatchObject({
-      value: 18.29,
-      currency: 'USD',
-    });
   });
 
   it('includes genuine product subject matter in distinct variant descriptions', () => {
@@ -333,10 +325,6 @@ describe('ProductGroup structured data', () => {
     expect(poster.offers.url).toBe(
       `${canonical}?Finish=Poster&Size=12%C3%9716`,
     );
-    expect(poster.offers.shippingDetails?.shippingRate).toMatchObject({
-      value: 4.9,
-      currency: 'USD',
-    });
   });
 
   it('keeps non-material Finish formats out of schema.org/material and avoids invalid PropertyValue objects in variesBy', () => {
@@ -381,47 +369,27 @@ describe('ProductGroup structured data', () => {
     expect(group.hasVariant[0].offers).not.toHaveProperty('shippingDetails');
   });
 
-  it('emits the verified U.S. shipping rates without unsupported delivery windows', () => {
-    const samples = [
-      ['Metal', '12x16', 10.56],
-      ['Metal', '18x24', 20.58],
-      ['Metal', '24x32', 31.84],
-      ['Canvas', '12x16', 9.19],
-      ['Canvas', '18x24', 18.29],
-      ['Canvas', '24x32', 18.29],
-      ['Poster', '12x16', 4.9],
-      ['Poster', '18x24', 4.9],
-    ] as const;
-    for (const [material, size, amount] of samples) {
-      const variant = materialVariant({
+  it('omits optional shipping markup when delivery windows are unverified', () => {
+    const variants = ['Metal', 'Canvas', 'Poster'].map((material, index) =>
+      materialVariant({
+        id: String(900 + index),
         material,
-        size,
-        sku: `RL-TEST-${material}-${size}`,
-      });
-      const group = productGroup([variant]);
-      expect(group.hasVariant[0].offers.shippingDetails).toMatchObject({
-        shippingDestination: {'@type': 'DefinedRegion', addressCountry: 'US'},
-        shippingRate: {
-          '@type': 'MonetaryAmount',
-          value: amount,
-          currency: 'USD',
-        },
-      });
-      expect(group.hasVariant[0].offers.shippingDetails).not.toHaveProperty('deliveryTime');
-    }
-  });
+        size: '12x16',
+        sku: `RL-TEST-${material}`,
+      }),
+    );
+    const group = productGroup(variants);
 
-  it('omits shipping claims for unsupported formats, unverified rates, or currencies', () => {
-    const unsupported = materialVariant({material: 'Acrylic', size: '18x24'});
-    const largePoster = materialVariant({id: '333', material: 'Poster', size: '24x32', sku: 'RL-LARGE-POSTER'});
-    const foreignCurrency = materialVariant({id: '222', sku: 'RL-EUR'});
-    foreignCurrency.price.currencyCode = 'EUR';
-    const group = productGroup([unsupported, largePoster, foreignCurrency]);
-    expect(
-      group.hasVariant.every(
-        (variant) => !('shippingDetails' in variant.offers),
-      ),
-    ).toBe(true);
+    expect(group.hasVariant).toHaveLength(3);
+    for (const {offers} of group.hasVariant) {
+      expect(offers).toMatchObject({
+        '@type': 'Offer',
+        availability: 'https://schema.org/InStock',
+        price: '79.00',
+        priceCurrency: 'USD',
+      });
+      expect(offers).not.toHaveProperty('shippingDetails');
+    }
   });
 
   it('maps unavailable variants without assuming future stock', () => {
@@ -439,7 +407,7 @@ describe('ProductGroup structured data', () => {
     expect(optionUrlRender).toBe(firstRender);
     expect(firstRender).not.toContain('AggregateRating');
     expect(firstRender).not.toContain('Review');
-    expect(firstRender).toContain('shippingDetails');
+    expect(firstRender).not.toContain('shippingDetails');
     expect(firstRender).toContain('hasMerchantReturnPolicy');
     expect(firstRender).not.toContain('priceValidUntil');
     expect(safeJsonLd({value: '</script>'})).not.toContain('</script>');
